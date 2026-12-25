@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10251d">
+<meta name="description" content="A/L 2028 syllabus progress tracker">
+<link rel="manifest" href="manifest.webmanifest">
+<title>A/L 2028 Tracker</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1511;--panel:#14231c;--panel2:#1b3026;--text:#f1f6f2;--muted:#a8b9ad;--green:#72d69a;--line:#2c4537}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#10251d,#0b1511 55%);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:650px;margin:auto;padding:26px 18px 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0 22px}
+h1{font-size:25px;margin:0;letter-spacing:-.5px}.tag{font-size:11px;letter-spacing:1px;color:#10251d;background:var(--green);padding:7px 10px;border-radius:30px;font-weight:800}
+.sub{color:var(--muted);margin:6px 0 0;font-size:14px}
+.overview,.subject,.target{background:rgba(20,35,28,.94);border:1px solid var(--line);border-radius:18px;padding:18px}
+.overview{margin-bottom:14px}.overview-top{display:flex;justify-content:space-between;align-items:end;gap:10px}
+.big{font-size:34px;font-weight:800;letter-spacing:-1px}.muted{color:var(--muted);font-size:13px}
+.track{height:10px;background:#263b30;border-radius:20px;overflow:hidden;margin:13px 0 7px}.fill{height:100%;background:var(--green);border-radius:20px;transition:width .2s}
+.subjects{display:grid;gap:12px}.subject-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.subject h2{font-size:18px;margin:0}.count{font-weight:750;font-size:18px;font-variant-numeric:tabular-nums}
+.controls{display:flex;align-items:center;gap:12px;margin-top:14px}.controls button{width:44px;height:42px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text);font-size:23px;font-weight:600}
+.controls button:disabled{opacity:.3}.controls .hint{font-size:12px;color:var(--muted);flex:1}
+.target{margin-top:14px}.target strong{color:var(--green)}footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
+button{cursor:pointer}button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.reset{margin-top:14px;background:transparent;border:1px solid var(--line);color:var(--muted);padding:9px 12px;border-radius:10px;font-size:12px}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>A/L 2028 Tracker</h1><p class="sub">Your syllabus progress, one lesson at a time.</p></div><span class="tag">2027 PLAN</span></header>
+<section class="overview" aria-live="polite">
+ <div class="overview-top"><div><div class="muted">TOTAL PROGRESS</div><div class="big" id="total">10 / 47</div></div><div class="muted" id="percent">21.3% complete</div></div>
+ <div class="track"><div class="fill" id="totalFill" style="width:21.3%"></div></div>
+ <div class="muted">Target: 30 November 2027</div>
+</section>
+<section class="subjects" id="subjects">
+ <article class="subject" data-key="ict" data-total="13"><div class="subject-head"><h2>💻 ICT</h2><span class="count"><span class="done">6</span> / 13</span></div><div class="track"><div class="fill" style="width:46.15%"></div></div><div class="controls"><button class="minus" aria-label="Decrease ICT completed lessons">−</button><button class="plus" aria-label="Increase ICT completed lessons">+</button><span class="hint">7 lessons remaining</span></div></article>
+ <article class="subject" data-key="acc" data-total="16"><div class="subject-head"><h2>📒 Accounting</h2><span class="count"><span class="done">4</span> / 16</span></div><div class="track"><div class="fill" style="width:25%"></div></div><div class="controls"><button class="minus" aria-label="Decrease Accounting completed lessons">−</button><button class="plus" aria-label="Increase Accounting completed lessons">+</button><span class="hint">12 lessons remaining</span></div></article>
+ <article class="subject" data-key="bs" data-total="18"><div class="subject-head"><h2>📊 Business Studies</h2><span class="count"><span class="done">0</span> / 18</span></div><div class="track"><div class="fill" style="width:0%"></div></div><div class="controls"><button class="minus" aria-label="Decrease Business Studies completed lessons">−</button><button class="plus" aria-label="Increase Business Studies completed lessons">+</button><span class="hint">18 lessons remaining</span></div></article>
+</section>
+<section class="target"><strong>Small reminder</strong><p class="sub">Count a lesson as complete when you understand it, make your notes, and can answer questions about it.</p></section>
+<button class="reset" id="reset">Reset progress to original numbers</button>
+<footer>Progress saves automatically on this device in this browser.</footer>
+</main>
+<script>
+const initial={ict:6,acc:4,bs:0}, storageKey='al2028-progress-v1';
+let progress={...initial};
+try{const saved=JSON.parse(localStorage.getItem(storageKey)||'null');if(saved) for(const k of Object.keys(initial)){if(Number.isInteger(saved[k]))progress[k]=Math.max(0,Math.min(k==='ict'?13:k==='acc'?16:18,saved[k]));}}catch(e){}
+const cards=[...document.querySelectorAll('.subject')];
+function render(){
+ let done=0,total=0;
+ cards.forEach(card=>{const k=card.dataset.key,t=Number(card.dataset.total),d=progress[k];done+=d;total+=t;
+ card.querySelector('.done').textContent=d;card.querySelector('.count').lastChild.textContent=' / '+t;
+ card.querySelector('.fill').style.width=(d/t*100)+'%';
+ card.querySelector('.hint').textContent=(t-d)+' lessons remaining';
+ card.querySelector('.minus').disabled=d===0;card.querySelector('.plus').disabled=d===t;
+ });
+ const p=done/total*100;document.querySelector('#total').textContent=done+' / '+total;
+ document.querySelector('#percent').textContent=p.toFixed(1)+'% complete';
+ document.querySelector('#totalFill').style.width=p+'%';
+ try{localStorage.setItem(storageKey,JSON.stringify(progress));}catch(e){}
+}
+cards.forEach(card=>{const k=card.dataset.key,t=Number(card.dataset.total);
+ card.querySelector('.minus').addEventListener('click',()=>{progress[k]=Math.max(0,progress[k]-1);render()});
+ card.querySelector('.plus').addEventListener('click',()=>{progress[k]=Math.min(t,progress[k]+1);render()});
+});
+document.querySelector('#reset').addEventListener('click',()=>{if(confirm('Reset to ICT 6, Accounting 4 and Business Studies 0?')){progress={...initial};render()}});
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
